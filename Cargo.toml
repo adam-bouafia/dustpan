@@ -1,6 +1,6 @@
 [package]
 name = "dustpan-linux"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 description = "Sweep your Linux system clean: junk, browsers, startup, apps, updates, disk, duplicates, wiping and hardware in one app"
 license = "GPL-3.0-or-later"

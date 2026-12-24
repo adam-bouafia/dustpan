@@ -1,6 +1,6 @@
 # Maintainer: Adam Bouafia <adam.bouafia at hotmail dot com>
 pkgname=dustpan
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 pkgdesc="Clean, speed up and look after your Linux system"
 arch=('x86_64' 'aarch64')

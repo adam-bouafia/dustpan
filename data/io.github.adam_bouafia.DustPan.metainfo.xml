@@ -94,6 +94,11 @@
     <display_length compare="ge">600</display_length>
   </requires>
   <releases>
+    <release version="0.1.2" date="2026-12-25">
+      <description>
+        <p>A manual page: man dustpan describes every command line option.</p>
+      </description>
+    </release>
     <release version="0.1.1" date="2026-12-24">
       <description>
         <p>Fixes and packaging:</p>

@@ -6,6 +6,8 @@ All notable changes to DustPan are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-25
+
 ### Added
 
 - A manual page, `man dustpan`, installed by every package and by `install.sh`.
@@ -63,6 +65,7 @@ First release.
 - The Uninstaller refuses a removal that would take other packages with it.
 - A settings file that cannot be read pauses cleaning and saving until it is fixed.
 
-[Unreleased]: https://github.com/adam-bouafia/dustpan/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/adam-bouafia/dustpan/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/adam-bouafia/dustpan/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/adam-bouafia/dustpan/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/adam-bouafia/dustpan/releases/tag/v0.1.0

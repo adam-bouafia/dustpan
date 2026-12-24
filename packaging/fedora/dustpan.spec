@@ -4,7 +4,7 @@
 # from the copy inside libsqlite3-sys.
 
 Name:           dustpan
-Version:        0.1.1
+Version:        0.1.2
 Release:        1%{?dist}
 Summary:        Clean, speed up and look after your Linux system
 
@@ -92,5 +92,5 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/io.github.adam
 %{_mandir}/man1/dustpan.1*
 
 %changelog
-* Thu Dec 24 2026 Adam Bouafia <adam.bouafia@hotmail.com> - 0.1.1-1
+* Fri Dec 25 2026 Adam Bouafia <adam.bouafia@hotmail.com> - 0.1.2-1
 - Initial package
