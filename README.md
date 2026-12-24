@@ -101,13 +101,13 @@ Method, the full table and how to run it yourself: `docs/benchmarks.md`.
 | AppImage from the releases page | Any distribution with GTK 4.14 and libadwaita 1.5 (x86_64) | `chmod +x DustPan-0.1.0-x86_64.AppImage && ./DustPan-0.1.0-x86_64.AppImage` |
 | Tarball from the releases page | Any distribution with GTK 4.14 and libadwaita 1.5 (x86_64) | `tar xf dustpan-0.1.0-x86_64-linux.tar.gz && cd dustpan-0.1.0-x86_64-linux && sudo ./install.sh` |
 | crates.io | Rust 1.92+ with the GTK 4 and libadwaita development files; binary only, no launcher | `cargo install --locked dustpan-linux` |
-| Ubuntu PPA | Ubuntu 26.04 and later | Coming soon: `ppa:adam-bouafia/dustpan` |
+| Ubuntu PPA | Ubuntu 26.04, 26.10, 27.04 (x86_64) | `sudo add-apt-repository ppa:adam-bouafia/dustpan && sudo apt install dustpan` |
 | AUR | Arch Linux | Coming when AUR registration reopens |
 | Flathub, Snap Store | | Not available: a sandboxed app cannot clean system caches or run package managers |
 
 Tested in clean containers on 24 December 2026: COPR on Fedora 44 and 45, OBS on Tumbleweed,
-the `.deb` on Ubuntu 24.04 and 26.04 and Debian 13, the AppImage on Fedora 44 and Ubuntu 24.04,
-the tarball on Ubuntu 24.04 and crates.io on Fedora 44.
+the PPA on Ubuntu 26.04, the `.deb` on Ubuntu 24.04 and 26.04 and Debian 13, the AppImage on
+Fedora 44 and Ubuntu 24.04, the tarball on Ubuntu 24.04 and crates.io on Fedora 44.
 Details, checksums and the polkit note for the AppImage: `docs/install.md`.
 
 From source (Rust 1.92 or newer, plus `gtk4-devel libadwaita-devel` on Fedora or

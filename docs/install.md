@@ -66,7 +66,8 @@ sudo zypper install dustpan
 
 ## Ubuntu (PPA)
 
-Once the PPA is live, for Ubuntu 26.04 and later (24.04 users: use the `.deb` above):
+Ubuntu 26.04, 26.10 and 27.04, x86_64 (24.04 users: use the `.deb` above, because 24.04's
+Rust is too old to build DustPan):
 
 ```sh
 sudo add-apt-repository ppa:adam-bouafia/dustpan
