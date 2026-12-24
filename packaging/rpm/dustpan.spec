@@ -6,7 +6,7 @@
 %global debug_package %{nil}
 
 Name:           dustpan
-Version:        0.1.0
+Version:        0.1.1
 Release:        1%{?dist}
 Summary:        Clean, speed up and look after your Linux system
 
@@ -65,5 +65,8 @@ appstream-util validate-relax --nonet %{buildroot}%{_datadir}/metainfo/io.github
 %{_datadir}/polkit-1/actions/io.github.adam_bouafia.DustPan.policy
 
 %changelog
+* Thu Dec 24 2026 Adam Bouafia <adam.bouafia@hotmail.com> - 0.1.1-1
+- Startup fix, store links, self-contained AppImage
+
 * Wed Dec 23 2026 Adam Bouafia <adam.bouafia@hotmail.com> - 0.1.0-1
 - First release

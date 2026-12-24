@@ -6,6 +6,15 @@ All notable changes to DustPan are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-24
+
+### Changed
+
+- The AppImage now carries GTK 4, libadwaita and the C library itself, so it runs on any
+  distribution, including Ubuntu 22.04 and others without GTK 4.14 and libadwaita 1.5.
+- The Ubuntu PPA also builds for arm64.
+- The app's store entry links to the documentation and the author.
+
 ### Fixed
 
 - Startup no longer lists login apps meant for another desktop (`OnlyShowIn` /
@@ -50,5 +59,6 @@ First release.
 - The Uninstaller refuses a removal that would take other packages with it.
 - A settings file that cannot be read pauses cleaning and saving until it is fixed.
 
-[Unreleased]: https://github.com/adam-bouafia/dustpan/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/adam-bouafia/dustpan/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/adam-bouafia/dustpan/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/adam-bouafia/dustpan/releases/tag/v0.1.0

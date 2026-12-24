@@ -103,24 +103,6 @@ jobs:
       - name: Debian package
         run: cargo deb --no-build --output dist/
 
-      # shortcut: the AppImage uses GTK 4 and libadwaita from the host, bundle them (linuxdeploy's GTK plugin) before submitting to AppImageHub.
-      - name: AppImage
-        env:
-          APPIMAGE_EXTRACT_AND_RUN: 1
-        run: |
-          V="${GITHUB_REF_NAME#v}"
-          ID=io.github.adam_bouafia.DustPan
-          A=AppDir
-          install -Dm755 target/release/dustpan $A/usr/bin/dustpan
-          install -Dm644 data/$ID.desktop $A/usr/share/applications/$ID.desktop
-          for s in 16 24 32 48 64 128 256 512; do install -Dm644 data/icons/$s.png $A/usr/share/icons/hicolor/${s}x$s/apps/$ID.png; done
-          install -Dm644 data/$ID.metainfo.xml $A/usr/share/metainfo/$ID.appdata.xml
-          cp data/$ID.desktop $A/ && cp data/icons/256.png $A/$ID.png
-          ln -s usr/bin/dustpan $A/AppRun
-          wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
-          chmod +x appimagetool-x86_64.AppImage
-          ARCH=x86_64 ./appimagetool-x86_64.AppImage --no-appstream $A "dist/DustPan-$V-x86_64.AppImage"
-
       - name: Checksums
         run: cd dist && sha256sum -- * > SHA256SUMS
 
@@ -129,6 +111,38 @@ jobs:
         with:
           files: dist/*
           generate_release_notes: true
+
+  appimage:
+    # Carries GTK 4, libadwaita and glibc from Arch Linux, packed by sharun
+    # (github.com/pkgforge-dev/Anylinux-AppImages), so it runs on any distribution.
+    # After the release, so a failure here never holds back the other packages.
+    needs: github
+    runs-on: ubuntu-24.04
+    container: ghcr.io/pkgforge-dev/archlinux:latest
+    permissions:
+      contents: write
+    env:
+      QUICK_SHARUN: https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/de665cabb405dcbd7bea69933696d332d88fb641/useful-tools/quick-sharun.sh
+      DEBLOATED_PACKAGES: https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/de665cabb405dcbd7bea69933696d332d88fb641/useful-tools/get-debloated-pkgs.sh
+      MAKE_AUR_PACKAGE: https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/de665cabb405dcbd7bea69933696d332d88fb641/useful-tools/make-aur-package.sh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pkgforge-dev/anylinux-setup-action@f5b60254d641dcb369ced55a0cd2761e29ec732f # v7
+      - name: Build
+        run: |
+          pacman -S --needed --noconfirm rust gtk4 libadwaita github-cli
+          cargo build --release --locked
+      - name: AppImage
+        run: sh packaging/appimage/make-appimage.sh "${{ needs.github.outputs.version }}" dist
+      - name: Add it and its checksum to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          A="DustPan-${{ needs.github.outputs.version }}-x86_64.AppImage"
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --dir dist
+          (cd dist && sha256sum "$A" >> SHA256SUMS)
+          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "dist/$A" dist/SHA256SUMS --clobber
 
   crates-io:
     needs: github

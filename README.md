@@ -97,9 +97,9 @@ Method, the full table and how to run it yourself: `docs/benchmarks.md`.
 |---|---|---|
 | Fedora COPR | Fedora 44, 45, Rawhide (x86_64, aarch64) | `sudo dnf copr enable adam-bouafia/dustpan && sudo dnf install dustpan` |
 | openSUSE OBS | Tumbleweed (x86_64) | `sudo zypper addrepo https://download.opensuse.org/repositories/home:adam-bouafia/openSUSE_Tumbleweed/home:adam-bouafia.repo && sudo zypper refresh && sudo zypper install dustpan` |
-| `.deb` from the [releases page](https://github.com/adam-bouafia/dustpan/releases/latest) | Ubuntu 24.04+, Debian 13, Linux Mint 22 (x86_64) | `sudo apt install ./dustpan_0.1.0-1_amd64.deb` |
-| AppImage from the releases page | Any distribution with GTK 4.14 and libadwaita 1.5 (x86_64) | `chmod +x DustPan-0.1.0-x86_64.AppImage && ./DustPan-0.1.0-x86_64.AppImage` |
-| Tarball from the releases page | Any distribution with GTK 4.14 and libadwaita 1.5 (x86_64) | `tar xf dustpan-0.1.0-x86_64-linux.tar.gz && cd dustpan-0.1.0-x86_64-linux && sudo ./install.sh` |
+| `.deb` from the [releases page](https://github.com/adam-bouafia/dustpan/releases/latest) | Ubuntu 24.04+, Debian 13, Linux Mint 22 (x86_64) | `sudo apt install ./dustpan_0.1.1-1_amd64.deb` |
+| AppImage from the releases page | Any distribution, GTK and libadwaita included (x86_64) | `chmod +x DustPan-0.1.1-x86_64.AppImage && ./DustPan-0.1.1-x86_64.AppImage` |
+| Tarball from the releases page | Any distribution with GTK 4.14 and libadwaita 1.5 (x86_64) | `tar xf dustpan-0.1.1-x86_64-linux.tar.gz && cd dustpan-0.1.1-x86_64-linux && sudo ./install.sh` |
 | crates.io | Rust 1.92+ with the GTK 4 and libadwaita development files; binary only, no launcher | `cargo install --locked dustpan-linux` |
 | Ubuntu PPA | Ubuntu 26.04, 26.10, 27.04 (x86_64) | `sudo add-apt-repository ppa:adam-bouafia/dustpan && sudo apt install dustpan` |
 | AUR | Arch Linux | Coming when AUR registration reopens |

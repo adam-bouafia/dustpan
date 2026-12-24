@@ -69,7 +69,7 @@
   <url type="bugtracker">https://github.com/adam-bouafia/dustpan/issues</url>
   <url type="vcs-browser">https://github.com/adam-bouafia/dustpan</url>
   <url type="help">https://github.com/adam-bouafia/dustpan/tree/main/docs</url>
-  <url type="contact">https://www.linkedin.com/in/adam-bouafia/</url>
+  <url type="contact">https://adam-bouafia.github.io</url>
   <url type="donation">https://paypal.me/AdamBouafia</url>
   <categories>
     <category>System</category>
@@ -94,6 +94,16 @@
     <display_length compare="ge">600</display_length>
   </requires>
   <releases>
+    <release version="0.1.1" date="2026-12-24">
+      <description>
+        <p>Fixes and packaging:</p>
+        <ul>
+          <li>Startup no longer lists login apps meant for another desktop</li>
+          <li>The AppImage carries GTK 4 and libadwaita and runs on any distribution</li>
+          <li>Ubuntu PPA builds for arm64</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-24">
       <description>
         <p>First release, with:</p>

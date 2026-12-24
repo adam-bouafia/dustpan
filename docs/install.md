@@ -25,14 +25,15 @@ Each GitHub release carries:
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing
-sudo apt install ./dustpan_0.1.0-1_amd64.deb
+sudo apt install ./dustpan_0.1.1-1_amd64.deb
 ```
 
-The AppImage works without installing, on a system that has GTK 4 and libadwaita:
+The AppImage works without installing on any distribution, including Ubuntu 22.04: it
+carries GTK 4, libadwaita and the C library itself.
 
 ```sh
-chmod +x DustPan-0.1.0-x86_64.AppImage
-./DustPan-0.1.0-x86_64.AppImage
+chmod +x DustPan-0.1.1-x86_64.AppImage
+./DustPan-0.1.1-x86_64.AppImage
 ```
 
 !!! note

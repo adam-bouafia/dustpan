@@ -11,3 +11,7 @@ updates:
     groups:
       crates:
         patterns: ["*"]
+    # Major versions change APIs (walkdir is the delete walker): those are upgraded by hand, with the tests.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
