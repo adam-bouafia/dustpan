@@ -6,6 +6,12 @@ All notable changes to DustPan are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Startup no longer lists login apps meant for another desktop (`OnlyShowIn` /
+  `NotShowIn`), whose switch showed On although they never start. The Health Check's
+  startup count leaves them out too.
+
 ## [0.1.0] - 2026-12-24
 
 First release.

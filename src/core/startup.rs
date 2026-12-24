@@ -1,6 +1,6 @@
 //! Startup manager: XDG autostart entries, systemd user and system units, cron, boot time.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use super::fsutil::{self, config_dir, run, run_any};
 use super::pkgmgr::read_desktop;
@@ -32,6 +32,8 @@ pub struct Entry {
     pub path: Option<PathBuf>,
 }
 
+const SYSTEM_AUTOSTART: &str = "/etc/xdg/autostart";
+
 fn user_autostart() -> PathBuf {
     config_dir().join("autostart")
 }
@@ -40,10 +42,24 @@ fn is_enabled(map: &std::collections::BTreeMap<String, String>) -> bool {
     map.get("Hidden").is_none_or(|v| v != "true") && map.get("X-GNOME-Autostart-enabled").is_none_or(|v| v != "false")
 }
 
-/// Login apps from both autostart folders. A user file overrides a system file of the same name.
+/// Desktop names of this session (`XDG_CURRENT_DESKTOP` is a colon-separated list such as `ubuntu:GNOME`).
+fn current_desktops() -> Vec<String> {
+    std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default().split(':').filter(|d| !d.is_empty()).map(str::to_string).collect()
+}
+
+/// False for an entry this desktop never starts (`OnlyShowIn` / `NotShowIn`). Unknown desktop: every entry counts.
+fn runs_here(map: &std::collections::BTreeMap<String, String>, desktops: &[String]) -> bool {
+    let lists = |key: &str| map.get(key).is_some_and(|v| v.split(';').any(|x| desktops.iter().any(|d| d.eq_ignore_ascii_case(x))));
+    desktops.is_empty() || ((!map.contains_key("OnlyShowIn") || lists("OnlyShowIn")) && !lists("NotShowIn"))
+}
+
+/// Login apps from both autostart folders that this desktop starts. A user file overrides a system file of the same
+/// name. It leaves out entries for other desktops: their switch would show On for something that never starts.
 pub fn autostart_entries() -> Vec<Entry> {
+    let desktops = current_desktops();
+    let mut seen = std::collections::HashSet::new();
     let mut out: Vec<Entry> = Vec::new();
-    for (dir, system) in [(user_autostart(), false), (PathBuf::from("/etc/xdg/autostart"), true)] {
+    for (dir, system) in [(user_autostart(), false), (PathBuf::from(SYSTEM_AUTOSTART), true)] {
         let Ok(entries) = std::fs::read_dir(&dir) else { continue };
         for e in entries.flatten() {
             let p = e.path();
@@ -51,13 +67,16 @@ pub fn autostart_entries() -> Vec<Entry> {
                 continue;
             }
             let id = e.file_name().to_string_lossy().into_owned();
-            if out.iter().any(|o| o.id == id) {
+            if !seen.insert(id.clone()) {
                 if let Some(o) = out.iter_mut().find(|o| o.id == id) {
-                    o.system_file = system || o.system_file;
+                    o.system_file |= system;
                 }
                 continue;
             }
             let d = read_desktop(&p);
+            if !runs_here(&d, &desktops) {
+                continue;
+            }
             out.push(Entry {
                 kind: Kind::Autostart,
                 name: d.get("Name").cloned().unwrap_or_else(|| id.trim_end_matches(".desktop").to_string()),
@@ -75,8 +94,12 @@ pub fn autostart_entries() -> Vec<Entry> {
 
 /// Turns a login app on or off. System entries are switched off by a user copy with Hidden=true.
 pub fn set_autostart(entry: &Entry, enabled: bool) -> anyhow::Result<()> {
-    let user_file = user_autostart().join(&entry.id);
-    std::fs::create_dir_all(user_autostart())?;
+    set_autostart_in(&user_autostart(), Path::new(SYSTEM_AUTOSTART), entry, enabled)
+}
+
+fn set_autostart_in(user_dir: &Path, system_dir: &Path, entry: &Entry, enabled: bool) -> anyhow::Result<()> {
+    let user_file = user_dir.join(&entry.id);
+    std::fs::create_dir_all(user_dir)?;
     let source = if user_file.exists() { user_file.clone() } else { entry.path.clone().ok_or_else(|| anyhow::anyhow!("no file"))? };
     let text = std::fs::read_to_string(&source)?;
     let mut lines: Vec<String> = Vec::new();
@@ -100,7 +123,7 @@ pub fn set_autostart(entry: &Entry, enabled: bool) -> anyhow::Result<()> {
     }
     if enabled && entry.system_file && source == user_file {
         // The override only existed to hide the system entry: removing it restores the default.
-        let original = PathBuf::from("/etc/xdg/autostart").join(&entry.id);
+        let original = system_dir.join(&entry.id);
         if original.exists() && is_enabled(&read_desktop(&original)) {
             std::fs::remove_file(&user_file)?;
             return Ok(());
@@ -292,5 +315,66 @@ mod tests {
         m.clear();
         m.insert("X-GNOME-Autostart-enabled".to_string(), "false".to_string());
         assert!(!is_enabled(&m));
+    }
+
+    #[test]
+    fn entries_for_other_desktops_are_left_out() {
+        let map = |pairs: &[(&str, &str)]| pairs.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
+        let gnome = ["ubuntu".to_string(), "GNOME".to_string()];
+        assert!(runs_here(&map(&[]), &gnome));
+        assert!(runs_here(&map(&[("OnlyShowIn", "GNOME;KDE;")]), &gnome));
+        assert!(!runs_here(&map(&[("OnlyShowIn", "KDE;XFCE;")]), &gnome));
+        assert!(!runs_here(&map(&[("NotShowIn", "GNOME;")]), &gnome));
+        assert!(runs_here(&map(&[("NotShowIn", "KDE;LXQt;")]), &gnome));
+        assert!(runs_here(&map(&[("NotShowIn", "GNOME;")]), &[]));
+    }
+
+    #[test]
+    fn system_entry_switches_off_and_back_on() {
+        let dir = fsutil::testdir::new("autostart");
+        let (user, system) = (dir.join("user"), dir.join("system"));
+        std::fs::create_dir_all(&system).unwrap();
+        std::fs::write(system.join("a.desktop"), "[Desktop Entry]\nName=A\nExec=a\nX-GNOME-Autostart-enabled=true\n").unwrap();
+        let mut e = Entry {
+            kind: Kind::Autostart,
+            id: "a.desktop".into(),
+            name: "A".into(),
+            command: "a".into(),
+            enabled: true,
+            system_file: true,
+            path: Some(system.join("a.desktop")),
+        };
+        set_autostart_in(&user, &system, &e, false).unwrap();
+        assert!(!is_enabled(&read_desktop(&user.join("a.desktop"))));
+        e.path = Some(user.join("a.desktop"));
+        set_autostart_in(&user, &system, &e, true).unwrap();
+        assert!(!user.join("a.desktop").exists(), "switching back on removes the override");
+        assert!(std::fs::read_to_string(system.join("a.desktop")).unwrap().contains("Exec=a"), "system file untouched");
+    }
+
+    #[test]
+    fn user_entry_disabled_by_gnome_key_switches_on() {
+        let dir = fsutil::testdir::new("autostart-user");
+        let user = dir.join("user");
+        std::fs::create_dir_all(&user).unwrap();
+        std::fs::write(
+            user.join("b.desktop"),
+            "[Desktop Entry]\nName=B\nExec=b\nX-GNOME-Autostart-enabled=false\n[Desktop Action x]\nName=X\n",
+        )
+        .unwrap();
+        let e = Entry {
+            kind: Kind::Autostart,
+            id: "b.desktop".into(),
+            name: "B".into(),
+            command: "b".into(),
+            enabled: false,
+            system_file: false,
+            path: Some(user.join("b.desktop")),
+        };
+        set_autostart_in(&user, &dir.join("none"), &e, true).unwrap();
+        let text = std::fs::read_to_string(user.join("b.desktop")).unwrap();
+        assert!(is_enabled(&read_desktop(&user.join("b.desktop"))));
+        assert!(!text.contains("X-GNOME-Autostart-enabled"));
+        assert!(text.contains("[Desktop Action x]\nName=X"), "other sections kept");
     }
 }
