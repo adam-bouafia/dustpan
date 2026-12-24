@@ -21,9 +21,13 @@ BuildRequires:  rust >= 1.92
 BuildRequires:  gcc
 BuildRequires:  pkgconfig(gtk4) >= 4.14
 BuildRequires:  pkgconfig(libadwaita-1) >= 1.5
-# File names, so the same line works on Fedora and openSUSE.
-BuildRequires:  /usr/bin/desktop-file-validate
-BuildRequires:  /usr/bin/appstream-util
+BuildRequires:  desktop-file-utils
+# appstream-util; OBS does not resolve file paths, so name the package per distribution.
+%if 0%{?suse_version}
+BuildRequires:  appstream-glib
+%else
+BuildRequires:  libappstream-glib
+%endif
 
 Requires:       polkit
 Requires:       hicolor-icon-theme
