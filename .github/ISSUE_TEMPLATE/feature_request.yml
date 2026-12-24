@@ -1,0 +1,15 @@
+name: Idea
+description: Something DustPan should clean, show or do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should DustPan do?
+      description: For a new cleaning item, name the app and the folders or files, and what is lost when they are removed.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it useful?

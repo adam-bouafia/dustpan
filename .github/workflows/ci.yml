@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: GTK 4 and libadwaita development files, validators
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq libgtk-4-dev libadwaita-1-dev desktop-file-utils appstream libxml2-utils
+      - name: Format
+        run: cargo fmt --check
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --locked
+      - name: Every language has every text
+        run: python3 tools/i18n_extract.py --check
+      - name: Validate desktop file, metainfo and polkit policy
+        run: |
+          desktop-file-validate data/io.github.adam_bouafia.DustPan.desktop
+          appstreamcli validate --no-net data/io.github.adam_bouafia.DustPan.metainfo.xml
+          xmllint --noout data/io.github.adam_bouafia.DustPan.policy
+
+  msrv:
+    # The rust-version in Cargo.toml, which distributions build with.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.92"
+      - uses: Swatinem/rust-cache@v2
+      - name: GTK 4 and libadwaita development files
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq libgtk-4-dev libadwaita-1-dev
+      - name: Check
+        run: cargo check --locked --all-targets

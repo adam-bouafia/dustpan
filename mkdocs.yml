@@ -1,0 +1,46 @@
+site_name: DustPan
+site_description: Clean, speed up and look after your Linux system
+repo_url: https://github.com/adam-bouafia/dustpan
+repo_name: adam-bouafia/dustpan
+
+nav:
+  - Home: index.md
+  - Install: install.md
+  - Features: features.md
+  - Command line: cli.md
+  - Safety: safety.md
+  - Benchmarks: benchmarks.md
+  - Development: development.md
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - content.code.copy
+    - search.suggest
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - toc:
+      permalink: true

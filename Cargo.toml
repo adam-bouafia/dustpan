@@ -1,0 +1,69 @@
+[package]
+name = "dustpan-linux"
+version = "0.1.0"
+edition = "2024"
+description = "Sweep your Linux system clean: junk, browsers, startup, apps, updates, disk, duplicates, wiping and hardware in one app"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/adam-bouafia/dustpan"
+readme = "README.md"
+exclude = ["/docs", "/packaging", "/.github", "/bench", "mkdocs.yml", ".readthedocs.yaml", "__pycache__"]
+keywords = ["cleaner", "linux", "privacy", "disk", "optimizer"]
+categories = ["command-line-utilities", "filesystem"]
+rust-version = "1.92"
+
+# "dustpan" is taken on crates.io, so the crate is dustpan-linux; the command stays dustpan.
+[[bin]]
+name = "dustpan"
+path = "src/main.rs"
+
+[dependencies]
+# GTK 4 and libadwaita: the GNOME toolkit. The oldest supported: GTK 4.14 and libadwaita 1.5
+# (Ubuntu 24.04, Linux Mint 22, Fedora 40, Debian 13 and later).
+gtk = { package = "gtk4", version = "0.11", features = ["v4_14"] }
+adw = { package = "libadwaita", version = "0.9", features = ["v1_5"] }
+walkdir = "2.5"
+rayon = "1.12"
+blake3 = { version = "1", default-features = false, features = ["std"] }
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.9"
+dirs = "6"
+anyhow = "1"
+libc = "0.2"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = true
+
+# `cargo deb` (https://github.com/kornelski/cargo-deb) builds the .deb from this.
+[package.metadata.deb]
+name = "dustpan"
+maintainer = "Adam Bouafia <adam.bouafia@hotmail.com>"
+section = "admin"
+priority = "optional"
+depends = "$auto, polkitd | policykit-1, libgtk-4-1 (>= 4.14), libadwaita-1-0 (>= 1.5), hicolor-icon-theme"
+recommends = "smartmontools, libnotify-bin"
+extended-description = """\
+DustPan is an all-in-one maintenance app for the Linux desktop: Health Check, \
+junk and browser cleaning, issue fixing, startup manager, app sleep mode, \
+software updater, uninstaller, disk analyzer, duplicate finder, drive wiper, \
+snapshot manager and system information, plus scheduled cleaning."""
+assets = [
+    ["target/release/dustpan", "usr/bin/", "755"],
+    ["data/io.github.adam_bouafia.DustPan.desktop", "usr/share/applications/", "644"],
+    ["data/icons/16.png", "usr/share/icons/hicolor/16x16/apps/io.github.adam_bouafia.DustPan.png", "644"],
+    ["data/icons/24.png", "usr/share/icons/hicolor/24x24/apps/io.github.adam_bouafia.DustPan.png", "644"],
+    ["data/icons/32.png", "usr/share/icons/hicolor/32x32/apps/io.github.adam_bouafia.DustPan.png", "644"],
+    ["data/icons/48.png", "usr/share/icons/hicolor/48x48/apps/io.github.adam_bouafia.DustPan.png", "644"],
+    ["data/icons/64.png", "usr/share/icons/hicolor/64x64/apps/io.github.adam_bouafia.DustPan.png", "644"],
+    ["data/icons/128.png", "usr/share/icons/hicolor/128x128/apps/io.github.adam_bouafia.DustPan.png", "644"],
+    ["data/icons/256.png", "usr/share/icons/hicolor/256x256/apps/io.github.adam_bouafia.DustPan.png", "644"],
+    ["data/icons/512.png", "usr/share/icons/hicolor/512x512/apps/io.github.adam_bouafia.DustPan.png", "644"],
+    ["data/io.github.adam_bouafia.DustPan.metainfo.xml", "usr/share/metainfo/", "644"],
+    ["data/io.github.adam_bouafia.DustPan.policy", "usr/share/polkit-1/actions/", "644"],
+    ["README.md", "usr/share/doc/dustpan/", "644"],
+    ["THIRD_PARTY_NOTICES.md", "usr/share/doc/dustpan/", "644"],
+]

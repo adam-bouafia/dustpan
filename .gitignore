@@ -1,0 +1,8 @@
+/target
+*.swp
+/dist
+/.venv-docs
+/site
+/vendor
+__pycache__/
+.cache/

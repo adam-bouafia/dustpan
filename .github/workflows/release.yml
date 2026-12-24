@@ -1,0 +1,201 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  github:
+    # The oldest release with GTK 4.14 and libadwaita 1.5, so the binary and the .deb run there and later.
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      crates: ${{ steps.keys.outputs.crates }}
+      copr: ${{ steps.keys.outputs.copr }}
+      obs: ${{ steps.keys.outputs.obs }}
+      aur: ${{ steps.keys.outputs.aur }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Every version number matches the tag
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          ok=true
+          has() { grep -q "$2" "$1" || { echo "::error file=$1::no version $V here"; ok=false; }; }
+          has Cargo.toml "^version = \"$V\"$"
+          has packaging/rpm/dustpan.spec "^Version: *$V$"
+          has packaging/arch/PKGBUILD "^pkgver=$V$"
+          has data/io.github.adam_bouafia.DustPan.metainfo.xml "<release version=\"$V\""
+          has CHANGELOG.md "^## \[$V\]"
+          $ok
+
+      - name: Which stores have their keys
+        id: keys
+        env:
+          CRATES: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+          COPR: ${{ secrets.COPR_CONFIG }}
+          OBS: ${{ secrets.OBS_TOKEN }}
+          AUR: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+        run: |
+          {
+            echo "crates=${CRATES:+yes}"
+            echo "copr=${COPR:+yes}"
+            echo "obs=${OBS:+yes}"
+            echo "aur=${AUR:+yes}"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deb
+
+      - name: GTK 4 and libadwaita development files, rpmbuild
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq libgtk-4-dev libadwaita-1-dev rpm
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Test
+        run: cargo test --release --locked
+
+      - name: The crate builds from what crates.io would get
+        run: cargo publish --dry-run --locked
+
+      - name: Tarball
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          D="dustpan-$V-x86_64-linux"
+          mkdir -p "dist/$D/target/release"
+          cp target/release/dustpan "dist/$D/target/release/"
+          cp -R data install.sh LICENSE README.md CHANGELOG.md THIRD_PARTY_NOTICES.md "dist/$D/"
+          tar -C dist -czf "dist/$D.tar.gz" "$D"
+          rm -rf "dist/$D"
+
+      - name: Vendored crates (for COPR, OBS and other builders without network)
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          cargo vendor --locked vendor > /dev/null
+          tar -cJf "dist/dustpan-$V-vendor.tar.xz" vendor
+          rm -rf vendor
+
+      - name: Source RPM (for COPR)
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          R="$RUNNER_TEMP/rpm"
+          mkdir -p "$R/SOURCES"
+          git archive --format=tar.gz --prefix="dustpan-$V/" -o "$R/SOURCES/dustpan-$V.tar.gz" HEAD
+          cp "dist/dustpan-$V-vendor.tar.xz" "$R/SOURCES/vendor.tar.xz"
+          rpmbuild -bs --nodeps --define "_topdir $R" packaging/rpm/dustpan.spec
+          cp "$R"/SRPMS/*.src.rpm dist/
+
+      - name: Debian package
+        run: cargo deb --no-build --output dist/
+
+      # shortcut: the AppImage uses GTK 4 and libadwaita from the host, bundle them (linuxdeploy's GTK plugin) before submitting to AppImageHub.
+      - name: AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          ID=io.github.adam_bouafia.DustPan
+          A=AppDir
+          install -Dm755 target/release/dustpan $A/usr/bin/dustpan
+          install -Dm644 data/$ID.desktop $A/usr/share/applications/$ID.desktop
+          for s in 16 24 32 48 64 128 256 512; do install -Dm644 data/icons/$s.png $A/usr/share/icons/hicolor/${s}x$s/apps/$ID.png; done
+          install -Dm644 data/$ID.metainfo.xml $A/usr/share/metainfo/$ID.appdata.xml
+          cp data/$ID.desktop $A/ && cp data/icons/256.png $A/$ID.png
+          ln -s usr/bin/dustpan $A/AppRun
+          wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool-x86_64.AppImage
+          ARCH=x86_64 ./appimagetool-x86_64.AppImage --no-appstream $A "dist/DustPan-$V-x86_64.AppImage"
+
+      - name: Checksums
+        run: cd dist && sha256sum -- * > SHA256SUMS
+
+      - name: Publish the release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: dist/*
+          generate_release_notes: true
+
+  crates-io:
+    needs: github
+    if: needs.github.outputs.crates == 'yes'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Publish dustpan-linux (the github job already built it from the package)
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: cargo publish --locked --no-verify
+
+  copr:
+    needs: github
+    if: needs.github.outputs.copr == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Source RPM from the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern '*.src.rpm'
+      - name: Build in COPR
+        env:
+          COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/copr"
+          "$RUNNER_TEMP/copr/bin/pip" install -q copr-cli
+          export PATH="$RUNNER_TEMP/copr/bin:$PATH"
+          mkdir -p ~/.config
+          printf '%s\n' "$COPR_CONFIG" > ~/.config/copr
+          # Creates the project on the first release; later it already exists and this only says so.
+          copr-cli create dustpan \
+            --chroot fedora-44-x86_64 --chroot fedora-45-x86_64 --chroot fedora-rawhide-x86_64 \
+            --chroot fedora-44-aarch64 --chroot fedora-45-aarch64 --chroot fedora-rawhide-aarch64 \
+            --enable-net off --appstream on \
+            --description "Clean, speed up and look after your Linux system" \
+            --instructions "sudo dnf copr enable $(sed -n 's/^username *= *//p' ~/.config/copr)/dustpan && sudo dnf install dustpan" \
+            || true
+          copr-cli build dustpan ./*.src.rpm
+
+  obs:
+    needs: github
+    if: needs.github.outputs.obs == 'yes' && vars.OBS_USER != ''
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Ask the openSUSE Build Service to fetch the release and build it
+        env:
+          OBS_TOKEN: ${{ secrets.OBS_TOKEN }}
+          PROJECT: home:${{ vars.OBS_USER }}
+        run: |
+          # Until the package has been created on OBS once, warn and skip.
+          if ! curl -sSf -o /dev/null "https://api.opensuse.org/public/source/$PROJECT/dustpan"; then
+            echo "::warning::$PROJECT/dustpan does not exist on OBS yet"
+            exit 0
+          fi
+          curl -sS --fail-with-body -X POST -H "Authorization: Token $OBS_TOKEN" \
+            "https://api.opensuse.org/trigger/runservice?project=$PROJECT&package=dustpan"
+
+  aur:
+    needs: github
+    if: needs.github.outputs.aur == 'yes'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: KSXGitHub/github-actions-deploy-aur@084b0d9b15415bf9cdb65d44dad1efe37a354050 # v4.2.0
+        with:
+          pkgname: dustpan
+          pkgbuild: packaging/arch/PKGBUILD
+          updpkgsums: true
+          commit_username: Adam Bouafia
+          commit_email: adam.bouafia@hotmail.com
+          ssh_private_key: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          commit_message: Update to ${{ github.ref_name }}

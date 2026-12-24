@@ -1,0 +1,26 @@
+<!-- The only file of the dustpan package on build.opensuse.org. The release workflow
+     triggers it: it packs the newest tag, takes the spec from the same checkout and
+     vendors the crates exactly as Cargo.lock lists them (no update). -->
+<services>
+  <service name="obs_scm">
+    <param name="scm">git</param>
+    <param name="url">https://github.com/adam-bouafia/dustpan.git</param>
+    <param name="revision">main</param>
+    <param name="versionformat">@PARENT_TAG@</param>
+    <param name="versionrewrite-pattern">v(.*)</param>
+    <param name="filename">dustpan</param>
+    <param name="exclude">.git</param>
+    <param name="extract">packaging/rpm/dustpan.spec</param>
+  </service>
+  <service name="tar" mode="buildtime"/>
+  <service name="recompress" mode="buildtime">
+    <param name="file">*.tar</param>
+    <param name="compression">gz</param>
+  </service>
+  <service name="set_version"/>
+  <service name="cargo_vendor">
+    <param name="src">dustpan</param>
+    <param name="compression">xz</param>
+    <param name="update">false</param>
+  </service>
+</services>

@@ -1,0 +1,92 @@
+# Install
+
+## Requirements
+
+- A Linux desktop on Wayland or X11, x86_64 (aarch64 builds from source).
+- GTK 4.14 and libadwaita 1.5 or newer: Ubuntu 24.04, Linux Mint 22, Fedora 40, Debian 13,
+  Arch, openSUSE Tumbleweed and later. Debian 12 and Ubuntu 22.04 are too old.
+- polkit, for items that need your password.
+- Optional: `smartctl` (smartmontools) for drive health, `fwupdmgr` for firmware
+  updates, `flatpak`, `snap`, `snapper` or `timeshift`, `notify-send` (libnotify) for
+  notifications after automatic cleaning.
+
+## From a release
+
+Each GitHub release carries:
+
+| File | For |
+|---|---|
+| `dustpan_<version>-1_amd64.deb` | Debian, Ubuntu, Linux Mint, Pop!_OS |
+| `DustPan-<version>-x86_64.AppImage` | Any distribution, no install |
+| `dustpan-<version>-x86_64-linux.tar.gz` | Any distribution, with `install.sh` |
+| `dustpan-<version>-vendor.tar.xz` | Building from source without network (every crate) |
+| `dustpan-<version>-1.src.rpm` | Rebuilding the RPM (`rpmbuild --rebuild`) |
+| `SHA256SUMS` | Checking the downloads |
+
+```sh
+sha256sum -c SHA256SUMS --ignore-missing
+sudo apt install ./dustpan_0.1.0-1_amd64.deb
+```
+
+The AppImage works without installing, on a system that has GTK 4 and libadwaita:
+
+```sh
+chmod +x DustPan-0.1.0-x86_64.AppImage
+./DustPan-0.1.0-x86_64.AppImage
+```
+
+!!! note
+    The polkit policy is not installed with the AppImage, so the password prompt shows
+    the generic "run a program as another user" text instead of DustPan's own message.
+
+## Fedora (COPR)
+
+Once the COPR project exists:
+
+```sh
+sudo dnf copr enable adam-bouafia/dustpan
+sudo dnf install dustpan
+```
+
+## Arch Linux (AUR)
+
+Once the AUR package exists:
+
+```sh
+yay -S dustpan
+```
+
+## openSUSE (OBS)
+
+Once the package exists on the openSUSE Build Service, add the repository shown on
+its page (`software.opensuse.org`, "Expert download"), then `sudo zypper install dustpan`.
+
+## From source
+
+Rust 1.92 or newer and a C compiler (for the bundled SQLite). The build needs the GTK 4 and libadwaita development files:
+
+| Distribution | Command |
+|---|---|
+| Fedora | `sudo dnf install gtk4-devel libadwaita-devel gcc` |
+| Debian, Ubuntu, Mint | `sudo apt install libgtk-4-dev libadwaita-1-dev build-essential` |
+| Arch | `sudo pacman -S gtk4 libadwaita base-devel` |
+| openSUSE | `sudo zypper install gtk4-devel libadwaita-devel gcc` |
+
+
+```sh
+git clone https://github.com/adam-bouafia/dustpan
+cd dustpan
+cargo build --release
+sudo ./install.sh
+```
+
+`install.sh` puts the binary in `/usr/bin`, plus the launcher, the icon, the AppStream
+metadata and the polkit policy. Remove everything with `sudo ./install.sh remove`.
+
+With `cargo install dustpan-linux` you get only the binary in `~/.cargo/bin`: it works, but
+there is no launcher in the app menu.
+
+## Uninstall
+
+Turn off scheduled and automatic cleaning first (Settings, or `dustpan schedule off`),
+then remove the package. Your settings stay in `~/.config/dustpan/`.

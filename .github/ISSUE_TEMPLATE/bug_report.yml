@@ -1,0 +1,53 @@
+name: Bug report
+description: Something does not work, or DustPan did something it should not have.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Security problems go through private reporting (the Security tab of the repository), not here.
+  - type: input
+    id: version
+    attributes:
+      label: DustPan version
+      description: The output of `dustpan --version`.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Distribution and desktop
+      placeholder: Fedora 45, GNOME 51
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installed from
+      options:
+        - COPR
+        - AUR
+        - .deb from the releases page
+        - AppImage
+        - Tarball from the releases page
+        - crates.io
+        - Built from source
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: For a cleaning item, add its id from `dustpan targets` and the path involved.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Run `dustpan` from a terminal and paste what it prints.
+      render: text
