@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/adam-bouafia/dustpan/releases"><img src="https://img.shields.io/github/v/release/adam-bouafia/dustpan?style=flat-square&color=2ea44f" alt="Latest release"></a>
-  <a href="https://github.com/adam-bouafia/dustpan/stargazers"><img src="https://img.shields.io/github/stars/adam-bouafia/dustpan?style=flat-square&color=111111&label=stars" alt="GitHub stars"></a>
+  <a href="https://github.com/adam-bouafia/dustpan"><img src="https://img.shields.io/github/stars/adam-bouafia/dustpan?style=flat-square&color=111111&label=stars" alt="GitHub stars"></a>
   <a href="https://crates.io/crates/dustpan-linux"><img src="https://img.shields.io/crates/v/dustpan-linux?style=flat-square&color=dea584" alt="crates.io version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square" alt="License: GPL-3.0-or-later"></a>
   <img src="https://img.shields.io/badge/Rust-2024-orange?style=flat-square&logo=rust" alt="Rust 2024">
