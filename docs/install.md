@@ -2,9 +2,11 @@
 
 ## Requirements
 
-- A Linux desktop on Wayland or X11, x86_64 (aarch64 builds from source).
+- A Linux desktop on Wayland or X11, x86_64. On aarch64 (arm64): COPR, the PPA or a build
+  from source.
 - GTK 4.14 and libadwaita 1.5 or newer: Ubuntu 24.04, Linux Mint 22, Fedora 40, Debian 13,
-  Arch, openSUSE Tumbleweed and later. Debian 12 and Ubuntu 22.04 are too old.
+  Arch, openSUSE Tumbleweed and later. On older systems such as Debian 12 and Ubuntu 22.04,
+  use the AppImage, which brings its own.
 - polkit, for items that need your password.
 - Optional: `smartctl` (smartmontools) for drive health, `fwupdmgr` for firmware
   updates, `flatpak`, `snap`, `snapper` or `timeshift`, `notify-send` (libnotify) for
@@ -67,7 +69,7 @@ sudo zypper install dustpan
 
 ## Ubuntu (PPA)
 
-Ubuntu 26.04, 26.10 and 27.04, x86_64 (24.04 users: use the `.deb` above, because 24.04's
+Ubuntu 26.04, 26.10 and 27.04, x86_64 and arm64 (24.04 users: use the `.deb` above, because 24.04's
 Rust is too old to build DustPan):
 
 ```sh
