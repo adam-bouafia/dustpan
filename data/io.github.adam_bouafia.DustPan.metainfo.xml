@@ -92,7 +92,7 @@
     <display_length compare="ge">600</display_length>
   </requires>
   <releases>
-    <release version="0.1.0" date="2026-12-23">
+    <release version="0.1.0" date="2026-12-24">
       <description>
         <p>First release, with:</p>
         <ul>
