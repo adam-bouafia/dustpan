@@ -5,6 +5,7 @@ edition = "2024"
 description = "Sweep your Linux system clean: junk, browsers, startup, apps, updates, disk, duplicates, wiping and hardware in one app"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/adam-bouafia/dustpan"
+documentation = "https://github.com/adam-bouafia/dustpan/tree/main/docs"
 readme = "README.md"
 exclude = ["/docs", "/packaging", "/.github", "/bench", "mkdocs.yml", ".readthedocs.yaml", "__pycache__"]
 keywords = ["cleaner", "linux", "privacy", "disk", "optimizer"]

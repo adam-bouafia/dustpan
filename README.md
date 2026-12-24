@@ -7,7 +7,7 @@ desktop, in the spirit of CCleaner on Windows: it finds junk, cleans browsers, m
 startup apps, keeps software up to date and shows what fills your disk, in one window
 and from the command line.
 
-Full documentation: see the `docs/` folder (built with MkDocs).
+Full documentation: the [`docs/` folder](docs/) (built with MkDocs). All project and author links: [Links](#links).
 
 ![DustPan's Health Check](docs/screenshots/01-health.png)
 
@@ -150,6 +150,27 @@ voluntary donation: https://paypal.me/AdamBouafia. Every feature remains free; a
 unlocks nothing. The same link and QR code are in Settings > Support DustPan inside the app.
 
 ![QR code for https://paypal.me/AdamBouafia](assets/donate-qr.png)
+
+## Links
+
+DustPan:
+
+- Source code: https://github.com/adam-bouafia/dustpan
+- Releases (`.deb`, AppImage, tarball, checksums): https://github.com/adam-bouafia/dustpan/releases
+- Bug reports and ideas: https://github.com/adam-bouafia/dustpan/issues
+- Documentation: https://github.com/adam-bouafia/dustpan/tree/main/docs
+- Fedora COPR: https://copr.fedorainfracloud.org/coprs/adam-bouafia/dustpan/
+- openSUSE OBS: https://build.opensuse.org/package/show/home:adam-bouafia/dustpan
+- Ubuntu PPA: https://launchpad.net/~adam-bouafia/+archive/ubuntu/dustpan
+- crates.io: https://crates.io/crates/dustpan-linux
+- Donate: https://paypal.me/AdamBouafia
+
+Author, Adam Bouafia:
+
+- Portfolio: https://adam-bouafia.github.io
+- GitHub: https://github.com/adam-bouafia
+- LinkedIn: https://www.linkedin.com/in/adam-bouafia/
+- Learning journal: https://the-illiterates.readthedocs.io/
 
 ## License
 
