@@ -91,7 +91,7 @@ jobs:
           R="$RUNNER_TEMP/rpm"
           mkdir -p "$R/SOURCES"
           git archive --format=tar.gz --prefix="dustpan-$V/" -o "$R/SOURCES/dustpan-$V.tar.gz" HEAD
-          cp "dist/dustpan-$V-vendor.tar.xz" "$R/SOURCES/vendor.tar.xz"
+          cp "dist/dustpan-$V-vendor.tar.xz" "$R/SOURCES/"
           rpmbuild -bs --nodeps --define "_topdir $R" packaging/rpm/dustpan.spec
           cp "$R"/SRPMS/*.src.rpm dist/
 

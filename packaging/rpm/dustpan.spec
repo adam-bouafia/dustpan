@@ -1,5 +1,5 @@
 # Spec for Fedora COPR and the openSUSE Build Service. It builds without network:
-# Source1 holds every crate (made by `cargo vendor` in the Release workflow).
+# Source1 holds every crate (made by `cargo vendor` in the Release workflow and attached to the release).
 
 # No debuginfo subpackage: Cargo's release profile strips the binary (unless the distribution's
 # RUSTFLAGS override it), and an empty debuginfo list fails the build.
@@ -13,7 +13,7 @@ Summary:        Clean, speed up and look after your Linux system
 License:        GPL-3.0-or-later AND MIT AND (MIT OR Apache-2.0)
 URL:            https://github.com/adam-bouafia/dustpan
 Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
-Source1:        vendor.tar.xz
+Source1:        %{url}/releases/download/v%{version}/%{name}-%{version}-vendor.tar.xz
 
 ExclusiveArch:  x86_64 aarch64
 BuildRequires:  cargo >= 1.92
