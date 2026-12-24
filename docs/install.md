@@ -41,7 +41,7 @@ chmod +x DustPan-0.1.0-x86_64.AppImage
 
 ## Fedora (COPR)
 
-Once the COPR project exists:
+Fedora 44, 45 and Rawhide, x86_64 and aarch64:
 
 ```sh
 sudo dnf copr enable adam-bouafia/dustpan
@@ -56,10 +56,22 @@ Once the AUR package exists:
 yay -S dustpan
 ```
 
-## openSUSE (OBS)
+## openSUSE Tumbleweed (OBS)
 
-Once the package exists on the openSUSE Build Service, add the repository shown on
-its page (`software.opensuse.org`, "Expert download"), then `sudo zypper install dustpan`.
+```sh
+sudo zypper addrepo https://download.opensuse.org/repositories/home:adam-bouafia/openSUSE_Tumbleweed/home:adam-bouafia.repo
+sudo zypper refresh
+sudo zypper install dustpan
+```
+
+## Ubuntu (PPA)
+
+Once the PPA is live, for Ubuntu 26.04 and later (24.04 users: use the `.deb` above):
+
+```sh
+sudo add-apt-repository ppa:adam-bouafia/dustpan
+sudo apt install dustpan
+```
 
 ## From source
 

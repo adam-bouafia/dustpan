@@ -77,9 +77,14 @@ Method, the full table and how to run it yourself: `docs/benchmarks.md`.
 ## Install
 
 From a release (x86_64): download the `.deb`, the AppImage or the tarball from the
-GitHub releases page. Fedora users can use the COPR repository, openSUSE users the Open
-Build Service repository and Arch users the AUR package once they exist (see
-`docs/install.md`).
+GitHub releases page.
+
+Fedora 44 and later:
+
+    sudo dnf copr enable adam-bouafia/dustpan
+    sudo dnf install dustpan
+
+openSUSE Tumbleweed, Ubuntu (PPA) and more: see `docs/install.md`.
 
 DustPan needs GTK 4.14 and libadwaita 1.5 or newer: Ubuntu 24.04, Linux Mint 22,
 Fedora 40, Debian 13, Arch, openSUSE Tumbleweed and later.
