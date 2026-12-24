@@ -65,6 +65,7 @@ assets = [
     ["data/icons/512.png", "usr/share/icons/hicolor/512x512/apps/io.github.adam_bouafia.DustPan.png", "644"],
     ["data/io.github.adam_bouafia.DustPan.metainfo.xml", "usr/share/metainfo/", "644"],
     ["data/io.github.adam_bouafia.DustPan.policy", "usr/share/polkit-1/actions/", "644"],
+    ["data/dustpan.1", "usr/share/man/man1/", "644"],
     ["README.md", "usr/share/doc/dustpan/", "644"],
     ["THIRD_PARTY_NOTICES.md", "usr/share/doc/dustpan/", "644"],
 ]

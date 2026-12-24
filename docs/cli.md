@@ -21,6 +21,8 @@ dustpan --version
 "Selected" means the items ticked in Custom Clean, saved in
 `~/.config/dustpan/settings.toml`.
 
+The packages also install this as a manual page: `man dustpan`.
+
 ## Examples
 
 ```sh

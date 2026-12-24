@@ -6,6 +6,10 @@ All notable changes to DustPan are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A manual page, `man dustpan`, installed by every package and by `install.sh`.
+
 ## [0.1.1] - 2026-12-24
 
 ### Changed

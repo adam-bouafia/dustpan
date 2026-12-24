@@ -19,6 +19,7 @@ paths() {
     for s in $SIZES; do echo "$DESTDIR$PREFIX/share/icons/hicolor/${s}x$s/apps/$ID.png"; done
     echo "$DESTDIR$PREFIX/share/metainfo/$ID.metainfo.xml"
     echo "$DESTDIR$PREFIX/share/polkit-1/actions/$ID.policy"
+    echo "$DESTDIR$PREFIX/share/man/man1/dustpan.1"
 }
 
 case "${1:-install}" in
@@ -34,6 +35,7 @@ install)
     done
     install -Dm644 "data/$ID.metainfo.xml" "$DESTDIR$PREFIX/share/metainfo/$ID.metainfo.xml"
     install -Dm644 "data/$ID.policy" "$DESTDIR$PREFIX/share/polkit-1/actions/$ID.policy"
+    install -Dm644 data/dustpan.1 "$DESTDIR$PREFIX/share/man/man1/dustpan.1"
     if [ -z "$DESTDIR" ]; then
         command -v update-desktop-database >/dev/null && update-desktop-database -q "$PREFIX/share/applications" || true
         command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -t "$PREFIX/share/icons/hicolor" || true

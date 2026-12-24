@@ -1,0 +1,175 @@
+.TH DUSTPAN 1 "December 2026" "DustPan" "User Commands"
+.SH NAME
+dustpan \- sweep your Linux system clean
+.SH SYNOPSIS
+.B dustpan
+.br
+.B dustpan scan
+.RB [ \-\-all ]
+.br
+.B dustpan clean
+.RB [ \-\-dry\-run ]
+.RB [ \-\-system ]
+.RB [ \-\-only
+.IR ID [, ID ...]]
+.RB [ \-\-if\-over
+.IR SIZE ]
+.br
+.B dustpan health
+.RB [ \-\-offline ]
+.br
+.B dustpan targets
+.br
+.B dustpan schedule
+.I WHEN
+.br
+.B dustpan watch
+.br
+.B dustpan
+.BR \-\-help | \-\-version
+.SH DESCRIPTION
+DustPan is an all-in-one maintenance app for the Linux desktop: Health Check, junk and
+browser cleaning, issue fixing, startup manager, app sleep mode, software updater,
+uninstaller, disk analyzer, duplicate finder, drive wiper, snapshot manager and system
+information, plus scheduled cleaning.
+.PP
+Without a command, DustPan opens its window. The commands below run the same cleaning
+engine from a terminal. Each cleanable thing is an
+.IR item ,
+for example the trash, the thumbnail cache or the cache of one browser; the items selected
+in the app are the ones the commands use, unless
+.B \-\-all
+or
+.B \-\-only
+says otherwise.
+.PP
+Items that need root go through
+.BR pkexec (1):
+one password prompt per run. Symbolic links are never followed, protected folders such as
+.IR / ,
+.IR /home ,
+the home folder itself,
+.IR /usr ,
+.I /etc
+and
+.I /var
+are refused, and the exclusions from the settings always apply.
+.SH COMMANDS
+.TP
+.BR scan " [" \-\-all ]
+Measure the selected items, or every item with
+.BR \-\-all ,
+and print the size of each.
+.TP
+.BR clean " [" \fIoptions\fR ]
+Clean the selected items without asking: use
+.B \-\-dry\-run
+first to see what would go.
+.RS
+.TP
+.B \-\-dry\-run
+Only show what would be cleaned and how much space it would free.
+.TP
+.B \-\-system
+Include the items that need your password.
+.TP
+.BI \-\-only " ID\fR[,\fIID\fR...]"
+Clean only these items. Ids look like
+.BR system.trash ,
+.BR root.journal ,
+.B firefox.cache
+or
+.BR dev.cargo ;
+.B dustpan targets
+lists them all.
+.TP
+.BI \-\-if\-over " SIZE"
+Clean only if the items hold more than
+.IR SIZE ,
+for example 500M or 2G.
+.TP
+.B \-\-scheduled
+Used by the timer that
+.B dustpan schedule
+installs: user items only, no progress output, and a desktop notification when
+something was freed (if notifications are on in Settings).
+.RE
+.TP
+.BR health " [" \-\-offline ]
+Run the Health Check and print the score with what to fix.
+.B \-\-offline
+skips the update check, which is the only part that goes online. The check is also
+skipped when "Check for updates in the Health Check" is off in Settings.
+.TP
+.B targets
+List every item with its id, with
+.B [x]
+for the items that are selected.
+.TP
+.BI schedule " WHEN"
+Clean the selected user items automatically:
+.BR off ,
+.BR daily ,
+.B weekly
+or
+.BR monthly .
+This writes or removes the systemd user timer
+.BR dustpan\-clean.timer ,
+which catches up after the computer was off.
+.TP
+.B watch
+Background watcher for smart cleaning: cleans a browser when it closes and, checked every
+30 minutes, cleans junk when it passes the size set in Settings. It never cleans items that
+need a password. The app runs it as the systemd user service
+.B dustpan\-watch.service
+when one of those options is on.
+.TP
+.BR \-\-help ", " \-h
+Show the commands.
+.TP
+.BR \-\-version ", " \-V
+Show the version.
+.SH EXIT STATUS
+0 when the command ran; items that could not be cleaned are reported on standard error.
+1 when the schedule could not be set. 2 for an unknown command.
+.SH FILES
+.TP
+.I ~/.config/dustpan/settings.toml
+Settings: selected items, exclusions, cookies to keep, schedule.
+.TP
+.I ~/.local/share/dustpan/backups/
+Backups made by Fix Issues before it changes a file.
+.TP
+.I ~/.config/systemd/user/dustpan\-clean.service\fR, \fIdustpan\-clean.timer\fR, \fIdustpan\-watch.service
+Units for scheduled and smart cleaning, written by the app.
+.SH EXAMPLES
+.TP
+.B dustpan clean \-\-dry\-run
+See what a clean of the selected items would remove.
+.TP
+.B dustpan clean \-\-only system.trash,system.thumbnails
+Empty the trash and the thumbnail cache.
+.TP
+.B dustpan clean \-\-system
+Also clean the items that need your password, such as the package cache and the journal.
+.TP
+.B dustpan health \-\-offline
+Health score without the update check.
+.TP
+.B dustpan schedule weekly
+Clean the selected user items once a week.
+.SH PRIVACY
+No telemetry, no account. DustPan goes online only to check for updates: on the Updates
+page and in the Health Check (see
+.BR \-\-offline ).
+Those checks are your package manager's, Flatpak's, Snap's and fwupd's own. Removing
+packages runs the package manager itself, which may refresh its repository data first.
+.SH SEE ALSO
+.BR pkexec (1),
+.BR systemctl (1)
+.PP
+Documentation: https://github.com/adam-bouafia/dustpan/tree/main/docs
+.SH BUGS
+Report bugs at https://github.com/adam-bouafia/dustpan/issues
+.SH AUTHOR
+Adam Bouafia

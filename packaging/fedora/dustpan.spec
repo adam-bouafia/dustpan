@@ -74,6 +74,7 @@ install -Dpm 0644 data/io.github.adam_bouafia.DustPan.metainfo.xml \
     %{buildroot}%{_metainfodir}/io.github.adam_bouafia.DustPan.metainfo.xml
 install -Dpm 0644 data/io.github.adam_bouafia.DustPan.policy \
     %{buildroot}%{_datadir}/polkit-1/actions/io.github.adam_bouafia.DustPan.policy
+install -Dpm 0644 data/dustpan.1 %{buildroot}%{_mandir}/man1/dustpan.1
 
 %check
 %cargo_test
@@ -88,6 +89,7 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/io.github.adam
 %{_datadir}/icons/hicolor/*/apps/io.github.adam_bouafia.DustPan.png
 %{_metainfodir}/io.github.adam_bouafia.DustPan.metainfo.xml
 %{_datadir}/polkit-1/actions/io.github.adam_bouafia.DustPan.policy
+%{_mandir}/man1/dustpan.1*
 
 %changelog
 * Thu Dec 24 2026 Adam Bouafia <adam.bouafia@hotmail.com> - 0.1.1-1
