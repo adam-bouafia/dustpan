@@ -1,0 +1,48 @@
+name: Ubuntu PPA
+
+# Signed source packages for every Ubuntu release the PPA builds for, uploaded to Launchpad.
+# Runs after each release (called by release.yml), or by hand for a tag that already exists.
+on:
+  workflow_call:
+    inputs:
+      version: { required: true, type: string }
+  workflow_dispatch:
+    inputs:
+      version: { description: 'Version to upload, without the v (for example 0.1.0)', required: true, type: string }
+
+permissions:
+  contents: read
+
+jobs:
+  ppa:
+    if: vars.PPA != ''
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Signing key and upload tools
+        env:
+          PPA_GPG_KEY: ${{ secrets.PPA_GPG_KEY }}
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq devscripts dput
+          printf '%s\n' "$PPA_GPG_KEY" | gpg --batch --import
+
+      - name: Source packages
+        # Ubuntu 26.04 is the oldest release with Rust 1.92; 24.04 users get the .deb from the GitHub release.
+        run: packaging/debian/ppa.sh "${{ inputs.version }}" ppa-out resolute stonking tenacious
+
+      - name: Sign and upload
+        env:
+          PPA_GPG_PASSPHRASE: ${{ secrets.PPA_GPG_PASSPHRASE }}
+          PPA: ${{ vars.PPA }}
+        run: |
+          KEY=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')
+          printf '%s' "$PPA_GPG_PASSPHRASE" > "$RUNNER_TEMP/pass"
+          for c in ppa-out/*_source.changes; do
+            debsign -k"$KEY" -p"gpg --batch --pinentry-mode loopback --passphrase-file $RUNNER_TEMP/pass" "$c"
+          done
+          rm -f "$RUNNER_TEMP/pass"
+          for c in ppa-out/*_source.changes; do dput "ppa:$PPA" "$c"; done

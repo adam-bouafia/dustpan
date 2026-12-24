@@ -18,6 +18,8 @@ jobs:
       copr: ${{ steps.keys.outputs.copr }}
       obs: ${{ steps.keys.outputs.obs }}
       aur: ${{ steps.keys.outputs.aur }}
+      ppa: ${{ steps.keys.outputs.ppa }}
+      version: ${{ steps.keys.outputs.version }}
     steps:
       - uses: actions/checkout@v7
 
@@ -40,12 +42,15 @@ jobs:
           COPR: ${{ secrets.COPR_CONFIG }}
           OBS: ${{ secrets.OBS_TOKEN }}
           AUR: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          PPA: ${{ secrets.PPA_GPG_KEY }}
         run: |
           {
             echo "crates=${CRATES:+yes}"
             echo "copr=${COPR:+yes}"
             echo "obs=${OBS:+yes}"
             echo "aur=${AUR:+yes}"
+            echo "ppa=${PPA:+yes}"
+            echo "version=${GITHUB_REF_NAME#v}"
           } >> "$GITHUB_OUTPUT"
 
       - uses: dtolnay/rust-toolchain@stable
@@ -199,3 +204,11 @@ jobs:
           commit_email: adam.bouafia@hotmail.com
           ssh_private_key: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
           commit_message: Update to ${{ github.ref_name }}
+
+  ppa:
+    needs: github
+    if: needs.github.outputs.ppa == 'yes'
+    uses: ./.github/workflows/ppa.yml
+    with:
+      version: ${{ needs.github.outputs.version }}
+    secrets: inherit

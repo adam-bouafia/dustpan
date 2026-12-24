@@ -1,0 +1,25 @@
+Source: dustpan
+Section: admin
+Priority: optional
+Maintainer: Adam Bouafia <adam.bouafia@hotmail.com>
+Build-Depends: debhelper-compat (= 13),
+               cargo (>= 1.92),
+               rustc (>= 1.92),
+               pkgconf,
+               libgtk-4-dev (>= 4.14),
+               libadwaita-1-dev (>= 1.5)
+Standards-Version: 4.7.2
+Homepage: https://github.com/adam-bouafia/dustpan
+Vcs-Browser: https://github.com/adam-bouafia/dustpan
+Vcs-Git: https://github.com/adam-bouafia/dustpan.git
+Rules-Requires-Root: no
+
+Package: dustpan
+Architecture: amd64 arm64
+Depends: ${shlibs:Depends}, ${misc:Depends}, pkexec | policykit-1, hicolor-icon-theme
+Recommends: smartmontools, libnotify-bin
+Description: Clean, speed up and look after your Linux system
+ DustPan is an all-in-one maintenance app for the Linux desktop: Health Check,
+ junk and browser cleaning, issue fixing, startup manager, app sleep mode,
+ software updater, uninstaller, disk analyzer, duplicate finder, drive wiper,
+ snapshot manager and system information, plus scheduled cleaning.

@@ -1,0 +1,23 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: DustPan
+Upstream-Contact: Adam Bouafia <adam.bouafia@hotmail.com>
+Source: https://github.com/adam-bouafia/dustpan
+
+Files: *
+Copyright: 2026 Adam Bouafia
+License: GPL-3+
+
+Files: vendor/*
+Copyright: The authors of each crate, as named in its Cargo.toml
+License: MIT or Apache-2.0 or other permissive licences
+ Each crate in vendor/ carries its own licence file. The list is in Cargo.lock
+ and THIRD_PARTY_NOTICES.md.
+
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify it under
+ the terms of the GNU General Public License as published by the Free Software
+ Foundation, either version 3 of the License, or (at your option) any later
+ version.
+ .
+ On Debian and Ubuntu systems, the complete text of the GNU General Public
+ License version 3 can be found in /usr/share/common-licenses/GPL-3.

@@ -1,0 +1,30 @@
+#!/usr/bin/make -f
+# Builds offline from the vendored crates (the orig-vendor component), as Launchpad requires.
+
+export CARGO_HOME = $(CURDIR)/debian/cargo-home
+CARGO = cargo --locked --offline \
+	--config 'source.crates-io.replace-with="vendored-sources"' \
+	--config 'source.vendored-sources.directory="vendor"'
+ifneq (,$(filter parallel=%,$(DEB_BUILD_OPTIONS)))
+	export CARGO_BUILD_JOBS = $(patsubst parallel=%,%,$(filter parallel=%,$(DEB_BUILD_OPTIONS)))
+endif
+
+%:
+	dh $@
+
+# dpkg-source drops the *.orig files cargo vendor writes, so stop Cargo checking each file.
+override_dh_auto_build:
+	find vendor -name .cargo-checksum.json -print0 | xargs -0 sed -i 's/"files":{[^}]*}/"files":{}/'
+	$(CARGO) build --release
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	HOME=$(CURDIR)/debian/test-home $(CARGO) test --release
+endif
+
+override_dh_auto_install:
+	DESTDIR=$(CURDIR)/debian/dustpan PREFIX=/usr sh ./install.sh install
+	install -Dm644 README.md THIRD_PARTY_NOTICES.md -t $(CURDIR)/debian/dustpan/usr/share/doc/dustpan
+
+override_dh_auto_clean:
+	rm -rf target debian/cargo-home debian/test-home
