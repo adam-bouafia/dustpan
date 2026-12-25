@@ -63,8 +63,8 @@ repositories** (package review in preparation). Not available on Flathub or the 
 Store: a sandboxed app cannot clean system caches or run package managers, and DustPan
 will not pretend otherwise.
 
-Every x86_64 package above was install-tested in clean containers (version 0.1.1,
-24 December 2026). The aarch64 and arm64 packages are built, and on Launchpad unit-tested,
+Every x86_64 package above was install-tested in clean containers (version 0.1.2,
+25 December 2026). The aarch64 and arm64 packages are built, and on Launchpad unit-tested,
 on the build servers; they have not been tested on arm64 hardware. Details, checksums
 and the AppImage polkit note: [`docs/install.md`](docs/install.md).
 
